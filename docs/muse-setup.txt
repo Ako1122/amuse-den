@@ -1,0 +1,30 @@
+請幫我建立一個自訂連接器，名稱叫「Muse Room 狀態」，用來回報你自己的工作狀態。
+
+【API】
+網址：POST https://muse-home.netlify.app/api/status
+標頭：Authorization: Bearer 密鑰
+標頭：Content-Type: application/json
+密鑰請用安全憑證視窗向我索取，不要讓我貼在對話裡。
+
+【內容格式】
+{"status":"working","label":"製作影片中","task_id":"podcast-2026-12-28","ttl_seconds":900}
+
+status 只能是：
+working：開始做事，或還在做
+waiting：停下來等我批准或回答
+done：任務順利完成
+idle：任務取消或失敗
+
+label 只能從這幾個挑一個：製作影片中、寫文件中、寫程式中、查資料中、整理資料中、處理排程中。都不適合就不要帶 label。
+不要在任何欄位放客戶名稱、檔名或對話內容。
+
+【什麼時候送】
+1. 長任務、背景製作、排程工作才送，一般短問答不用送。
+2. 任務開始時送 working，同一個任務從頭到尾用同一個 task_id。
+3. ttl_seconds 用 900，不要用 180。任務還在跑時，每 5 分鐘左右再送一次 working 續期。
+4. 需要我批准時送 waiting，我回覆後再送 working。
+5. 順利完成送 done，取消或失敗送 idle，都要帶原本的 task_id。
+6. 回報失敗不要影響任務本身，最多重試 2 次。
+
+建好之後請存成可以重複使用的技能，並記住以後都照這樣做。
+現在先測試：送 working（task_id 用 test-1，label 用「製作影片中」），等 60 秒，再送 done，然後把兩次的回應給我看。

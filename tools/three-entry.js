@@ -1,0 +1,3 @@
+export {WebGLRenderer,Scene,OrthographicCamera,Group,Mesh,InstancedMesh,MeshStandardMaterial,MeshBasicMaterial,SpriteMaterial,Sprite,Color,Vector2,Vector3,Matrix4,Quaternion,Euler,Object3D,BoxGeometry,SphereGeometry,CylinderGeometry,PlaneGeometry,CircleGeometry,TorusGeometry,TubeGeometry,IcosahedronGeometry,ExtrudeGeometry,ConeGeometry,LatheGeometry,Shape,Path,BufferAttribute,BufferGeometry,CatmullRomCurve3,CanvasTexture,DirectionalLight,HemisphereLight,PointLight,PCFSoftShadowMap,NeutralToneMapping,SRGBColorSpace,AdditiveBlending,DoubleSide,RepeatWrapping,Raycaster,MathUtils} from 'three';
+export {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+export {mergeVertices} from 'three/examples/jsm/utils/BufferGeometryUtils.js';

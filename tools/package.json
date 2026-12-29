@@ -1,0 +1,6 @@
+{
+  "name": "amuse-den-tools",
+  "private": true,
+  "scripts": { "build": "python3 build.py" },
+  "dependencies": { "@fontsource/huninn": "6.0.0", "esbuild": "0.28.2", "three": "0.170.0" }
+}
