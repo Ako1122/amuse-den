@@ -723,16 +723,18 @@ function stepLight(dt,force){const k=S.theme==='tech',warm=k?warmT:warmW;const n
 
 /* ---------- 鏡頭控制 ---------- */
 const HOME={az:PI/4,el:.6155};
-const cam={az:HOME.az,el:HOME.el,tAz:HOME.az,tEl:HOME.el,z:1,tZ:1,follow:0,f:V(0,2.3,0),vAz:0};let W=1,H=1,padT=80,padB=120;
+const cam={az:HOME.az,el:HOME.el,tAz:HOME.az,tEl:HOME.el,z:1,tZ:1,follow:0,f:V(0,2.3,0),vAz:0};let W=1,H=1,padT=80,padB=120,padBT=120,padDock=120;
 let maxDpr=2,slow=0,frames=0;
 function resize(){W=innerWidth;H=innerHeight;renderer.setPixelRatio(Math.min(devicePixelRatio||1,maxDpr));renderer.setSize(W,H,false);
-  padT=Math.max($('#top').getBoundingClientRect().bottom,$('#tools').getBoundingClientRect().bottom)+4;if(W>900)padT=22;if(H<480)padT=8;padB=H-$('#dock').getBoundingClientRect().top+(H<480?2:W>900?30:24)}
+  padT=Math.max($('#top').getBoundingClientRect().bottom,$('#tools').getBoundingClientRect().bottom)+4;if(W>900)padT=22;if(H<480)padT=8;padDock=H-$('#dock').getBoundingClientRect().top+(H<480?2:W>900?30:24);quizPad()}
+// 手機版猜歌時，房間移到面板上方，才看得到 Muse 跳舞
+function quizPad(){const z=$('#quiz');padBT=!z.hidden&&W<=900&&!(H<=480&&W>600)?H-z.getBoundingClientRect().top+10:padDock}
 function stepCam(dt,force){
   const k=force?1:1-Math.exp(-9*dt);
   if(!drag.on&&Math.abs(cam.vAz)>.001){cam.tAz+=cam.vAz*dt;cam.vAz*=Math.exp(-4*dt)}
   cam.az+=(cam.tAz-cam.az)*k;cam.el+=(cam.tEl-cam.el)*k;cam.z+=(cam.tZ-cam.z)*(force?1:1-Math.exp(-6*dt));
   const fT=cam.follow?wp(core,0,1.2,0):V(0,2.3,0);cam.f.lerp(fT,force?1:1-Math.exp(-4.5*dt));
-  const ah=Math.max(120,H-padT-padB),hh=15*Math.sin(cam.el)+6*Math.cos(cam.el),ppu=Math.min(W/15.2,ah/hh)*cam.z; // 每單位像素
+  padB+=(padBT-padB)*(force?1:1-Math.exp(-6*dt));const ah=Math.max(120,H-padT-padB),hh=15*Math.sin(cam.el)+6*Math.cos(cam.el),ppu=Math.min(W/15.2,ah/hh)*cam.z; // 每單位像素
   const oy=(padB-padT)/2/ppu;camera.left=-W/2/ppu;camera.right=W/2/ppu;camera.top=H/2/ppu-oy;camera.bottom=-H/2/ppu-oy;camera.updateProjectionMatrix();
   const D=40,ce=Math.cos(cam.el);camera.position.set(cam.f.x+Math.sin(cam.az)*ce*D,cam.f.y+Math.sin(cam.el)*D,cam.f.z+Math.cos(cam.az)*ce*D);camera.lookAt(cam.f);
   const vx=Math.sin(cam.az),vz=Math.cos(cam.az);
@@ -1093,14 +1095,14 @@ function petPose(q){if(S.pet<=S.now)return;const t=S.now,u=t-S.pet0,k=S.petK;if(
 
 /* ============ 猜歌挑戰 ============ */
 const QUIZ={on:false,n:0,score:0,song:null,done:false,react:0,ok:false};const baseT=s=>s[0].replace(/[（(].*$/,'').replace(/~.*$/,'').trim();
-function quizStart(){startAudio();menu(null);if(!S.sound)$('#bSnd').click();SONG.failed=false;SONG.bad=0;if(ER)erCancel();QUIZ.on=true;QUIZ.n=0;QUIZ.score=0;QUIZ.used=[];stopSong();if(S.status==='idle'){S.hold=900;S.want=null;if(!(S.at==='vinyl'&&!S.seg))goAct('vinyl')}$('#quiz').hidden=false;quizNext()}
-function quizNext(){if(QUIZ.n>=5){const s=QUIZ.score;stopSong();$('#qHead').textContent='結果';$('#qAsk').textContent=`答對 ${s} 題`;$('#qMsg').textContent=['沒關係，多聽幾次就熟了','有聽過，但還不夠熟','不錯，記得一半以上','很厲害，應該常常在聽','差一題就滿分，好可惜！','全對！你是真正的憶蓮鐵粉'][s];$('#qOpts').innerHTML='';$('#qNext').textContent='再玩一次';$('#qNext').hidden=false;$('#qCover').hidden=true;QUIZ.end=true;if(s>=4){QUIZ.react=S.now+4;QUIZ.ok=true;sfx('tada')}return}
+function quizStart(){startAudio();menu(null);if(!S.sound)$('#bSnd').click();SONG.failed=false;SONG.bad=0;if(ER)erCancel();QUIZ.on=true;QUIZ.n=0;QUIZ.score=0;QUIZ.used=[];stopSong();if(S.status==='idle'){S.hold=900;S.want=null;if(!(S.at==='vinyl'&&!S.seg))goAct('vinyl')}$('#quiz').hidden=false;quizNext();quizPad()}
+function quizNext(){$('#quiz').className='';if(QUIZ.n>=5){$('#quiz').className='done';const s=QUIZ.score;stopSong();$('#qHead').textContent='結果';$('#qAsk').textContent=`答對 ${s} 題`;$('#qMsg').textContent=['沒關係，多聽幾次就熟了','有聽過，但還不夠熟','不錯，記得一半以上','很厲害，應該常常在聽','差一題就滿分，好可惜！','全對！你是真正的憶蓮鐵粉'][s];$('#qOpts').innerHTML='';$('#qNext').textContent='再玩一次';$('#qNext').hidden=false;$('#qCover').hidden=true;QUIZ.end=true;if(s>=4){QUIZ.react=S.now+4;QUIZ.ok=true;sfx('tada')}return}
   QUIZ.end=false;QUIZ.n++;QUIZ.done=false;let i;do i=Math.random()*SONGS.length|0;while(QUIZ.used.includes(baseT(SONGS[i])));const s=QUIZ.song=SONGS[i],a=baseT(s);QUIZ.used.push(a);const o=[a];while(o.length<4){const x=baseT(pick(SONGS));if(!o.includes(x))o.push(x)}o.sort(()=>Math.random()-.5);
   $('#qHead').textContent=`第 ${QUIZ.n} 題，共 5 題`;$('#qAsk').textContent='這是哪一首？';$('#qMsg').textContent='';$('#qNext').hidden=true;$('#qCover').hidden=true;$('#qOpts').innerHTML='';
   o.forEach(x=>{const b=document.createElement('button');b.textContent=x;b.onclick=()=>quizPick(b,x===a);if(x===a)b.dataset.ok=1;$('#qOpts').append(b)});startSong(s,true)}
-function quizPick(b,ok){if(QUIZ.done)return;QUIZ.done=true;QUIZ.ok=ok;QUIZ.react=S.now+3;[...$('#qOpts').children].forEach(x=>{x.disabled=true;if(x.dataset.ok)x.classList.add('ok')});if(ok){QUIZ.score++;sfx('tada');for(let i=0;i<8;i++)setTimeout(()=>emit(i%2?'star':'heart',wp(head,rnd(-.8,.8),rnd(0,.7),.2),{size:.3,vy:.8}),i*90)}else{b.classList.add('no');sfx('sad')}
-  $('#qAsk').textContent=ok?'答對了！':'可惜，正確答案是《'+baseT(QUIZ.song)+'》';$('#qMsg').textContent='收錄於《'+QUIZ.song[1]+'》';const c=$('#qCover');c.onload=()=>c.hidden=false;c.src=LOCAL&&window.COVERS?COVERS[QUIZ.song[3]]:'covers/'+QUIZ.song[3];showCover(QUIZ.song[3]);$('#qNext').textContent=QUIZ.n<5?'下一題':'看結果';$('#qNext').hidden=false}
-function quizStop(){QUIZ.on=false;$('#quiz').hidden=true;stopSong()}
+function quizPick(b,ok){if(QUIZ.done)return;QUIZ.done=true;QUIZ.ok=ok;$('#quiz').className=ok?'done win':'done';QUIZ.react=S.now+3;[...$('#qOpts').children].forEach(x=>{x.disabled=true;if(x.dataset.ok)x.classList.add('ok')});if(ok){QUIZ.score++;sfx('tada');for(let i=0;i<8;i++)setTimeout(()=>emit(i%2?'star':'heart',wp(head,rnd(-.8,.8),rnd(0,.7),.2),{size:.3,vy:.8}),i*90)}else{b.classList.add('no');sfx('sad')}
+  $('#qAsk').textContent=ok?'答對了！':'可惜，是《'+baseT(QUIZ.song)+'》';$('#qMsg').textContent='收錄於《'+QUIZ.song[1]+'》';const c=$('#qCover');c.onload=()=>c.hidden=false;c.src=LOCAL&&window.COVERS?COVERS[QUIZ.song[3]]:'covers/'+QUIZ.song[3];showCover(QUIZ.song[3]);$('#qNext').textContent=QUIZ.n<5?'下一題':'看結果';$('#qNext').hidden=false}
+function quizStop(){QUIZ.on=false;$('#quiz').hidden=true;quizPad();stopSong()}
 function quizPose(q){if(!(QUIZ.on&&QUIZ.react>S.now)||S.at!=='vinyl')return;const t=S.now;if(QUIZ.ok){q.k=14;q.hL=[.9,1.52+Math.sin(t*12)*.08,.3];q.hR=[-.9,1.52-Math.sin(t*12)*.08,.3];q.bob=Math.abs(Math.sin(t*8))*.26*calm;q.ty=Math.sin(t*12)*.6}else{q.k=6;q.bob=0;q.roll=0;q.hp=.34;q.hr=Math.sin(t*3)*.12;q.hy=0;q.hL=[.4,.62,.2];q.hR=[-.4,.62,.2];q.ty=0}}
 
 /* ============ 彩蛋 ============ */
