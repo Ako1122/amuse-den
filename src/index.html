@@ -72,6 +72,7 @@ button:focus-visible{outline:3px solid var(--fox);outline-offset:3px}
 #hint{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(18px,env(safe-area-inset-bottom)) + 106px);font-size:14px;color:var(--soft);white-space:nowrap;pointer-events:none;transition:opacity .5s}
 #hint.gone{opacity:0}
 #fallback{position:fixed;inset:0;display:grid;place-content:center;padding:32px;text-align:center;font-size:18px}#fallback[hidden]{display:none}
+#bFloor{position:fixed;right:max(14px,env(safe-area-inset-right));top:104px;height:40px;padding:0 16px;border-radius:20px;font-size:14px;background:color-mix(in srgb,var(--card) 92%,transparent);border:2px solid var(--line);z-index:1}
 @media(max-width:900px){
  #top{left:0;right:0;top:max(12px,env(safe-area-inset-top));text-align:center}h1{font-size:22px}.ttl{justify-content:center;gap:8px}#bWx{height:30px;font-size:13px;padding:0 10px 0 7px}#status{font-size:14px;margin-top:2px}
  #quiz{left:50%;top:auto;transform:translateX(-50%);width:min(360px,calc(100vw - 20px));bottom:calc(max(18px,env(safe-area-inset-bottom)) + 92px)}#quiz:not([hidden])~#hint{opacity:0}
@@ -115,6 +116,7 @@ button:focus-visible{outline:3px solid var(--fox);outline-offset:3px}
 <p class="sec">送 Muse 小禮物</p><div class="chips" id="gifts"><button data-g="cookie">餅乾</button><button data-g="flower">花束</button><button data-g="record">唱片</button><button data-g="fish">小魚乾</button><button data-g="tea">茶葉</button><button data-g="scarf">圍巾</button></div><p id="giftNote">讀取禮物架中</p>
 <p class="sec" id="eggHead"></p><ul id="eggs"></ul><button id="eggHat" hidden></button></div>
 <section id="quiz" aria-label="猜歌挑戰" hidden><div class="qtop"><span id="qHead"></span><button id="qClose" aria-label="結束猜歌"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="qrow"><img id="qCover" alt="專輯封面" hidden><div><p id="qAsk" role="status"></p><p id="qMsg"></p></div></div><div id="qOpts"></div><button id="qNext" hidden></button></section>
+<button id="bFloor" type="button">上閣樓</button>
 <div id="flash"></div><dialog id="shot" aria-label="拍立得"><img id="shotImg" alt="aMUSE Den 的拍立得照片"><div id="soc" role="group" aria-label="分享照片到"><button data-s="fb">Facebook</button><button data-s="ig">Instagram</button><button data-s="th">Threads</button><button data-s="x">X</button></div><p id="shotMsg" role="status"></p><div class="srow"><a id="shotGo" target="_blank" rel="noopener" hidden></a><a id="shotSave">存下來</a><button id="shotClose">關閉</button></div></dialog>
 <div id="weather" class="pop" role="group" aria-label="窗外天氣" hidden><p>窗外跟著哪個城市</p><div class="chips" id="cities"></div><p id="wNote">讀取天氣中</p>
 <p>預覽天氣</p><div class="chips"><button data-w="clear">晴朗</button><button data-w="cloud">多雲</button><button data-w="gray">陰天</button><button data-w="rain">下雨</button><button data-w="storm">雷雨</button><button data-w="snow">下雪</button><button data-w="fog">起霧</button></div>
