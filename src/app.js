@@ -34,8 +34,12 @@ const sph=(p,rx,ry,rz,c,x,y,z,o)=>{const m=add(p,new T.SphereGeometry(1,28,20),t
 const lathe=(p,pts,c,x,y,z,o)=>add(p,new T.LatheGeometry(pts.map(a=>new T.Vector2(a[0],a[1])),40),M(c,{side:T.DoubleSide,...o}),x,y,z);
 const tube=(p,pts,r,c,o)=>add(p,new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(a=>V(...a))),24,r,8),M(c,o));
 const group=(p,x=0,y=0,z=0)=>{const g=new T.Group();g.position.set(x,y,z);p.add(g);return g};
-function tex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');draw(g,w,h);
-  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;t.g=g;t.draw=draw;return t}
+const texs=new Set(); // 手機把網頁放到背景時，畫布內容可能被系統清掉：畫布改放一般記憶體，恢復時再全部重畫
+function tex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});draw(g,w,h);
+  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;t.g=g;t.draw=draw;texs.add(t);t.addEventListener('dispose',()=>texs.delete(t));c.addEventListener('contextrestored',redrawSoon);return t}
+let redrawT=0;function redrawSoon(){clearTimeout(redrawT);redrawT=setTimeout(redrawAll,60)}
+function redrawAll(){texs.forEach(t=>{const c=t.image;t.g.save();t.g.setTransform(1,0,0,1,0,0);t.g.globalAlpha=1;t.g.clearRect(0,0,c.width,c.height);t.g.restore();t.draw(t.g,c.width,c.height);t.needsUpdate=true});paintCover(coverImg);drawSky(S.now+4,nK);drawDash(S.now)}
+canvas.addEventListener('webglcontextrestored',redrawSoon);
 
 /* ---------- 毛茸茸材質（多層外殼） ---------- */
 const SHELLS=matchMedia('(pointer: coarse)').matches?13:18, furMats={};
@@ -796,10 +800,9 @@ SONG.el.preload='auto';
 function unlockSong(){if(SONG.unlocked)return;SONG.unlocked=true;if(SONG.on)return;
   SONG.el.src='data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA==';SONG.el.play().catch(()=>{})}
 /* 封面：放在網站的 covers 資料夾，會出現在歌名卡片、唱片中心和旁邊立著的唱片封套 */
-const snap=t=>{const c=document.createElement('canvas');c.width=t.image.width;c.height=t.image.height;c.getContext('2d').drawImage(t.image,0,0);return c};
-const recBase=snap(recTex),slvTex=sleeve.material.map,slvBase=snap(slvTex);
+const slvTex=sleeve.material.map;let coverImg=null;
 function paintCover(img){
-  const g=recTex.g,k=slvTex.g,W=slvTex.image.width;g.drawImage(recBase,0,0);k.drawImage(slvBase,0,0);
+  const g=recTex.g,k=slvTex.g,W=slvTex.image.width;coverImg=img;recTex.draw(g,256,256);slvTex.draw(k,W,W);
   if(img){const n=Math.min(img.naturalWidth,img.naturalHeight),x=(img.naturalWidth-n)/2,y=(img.naturalHeight-n)/2;
     k.drawImage(img,x,y,n,n,0,0,W,W);g.save();g.beginPath();g.arc(128,128,50,0,7);g.clip();g.drawImage(img,x,y,n,n,78,78,100,100);g.restore();g.fillStyle='#1d1b1a';g.beginPath();g.arc(128,128,4,0,7);g.fill()}
   recTex.needsUpdate=slvTex.needsUpdate=true}
