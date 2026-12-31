@@ -101,7 +101,7 @@ const bulbMat=new T.MeshStandardMaterial({color:'#fff0c8',emissive:'#ffb347',emi
 
 /* ---------- 房間本體 ---------- */
 const room=group(scene);
-const up=group(scene);up.visible=false;let view=0,fl2;const stoveFlames=[]; // 二樓閣樓；view＝現在看哪一層
+const up=group(scene);up.visible=false;let view=0,fl2;const stoveFlames=[],rgbGlow=[]; let deskDrone,deskClock,clockShown=''; // 二樓閣樓；view＝現在看哪一層
 box(room,10.9,.55,10.9,'#b97f4d',0,-.31,0,.22);
 const wood=tex(1024,1024,(g,w)=>{
   const cs=['#dfb07a','#d9a66f','#e4b984','#d5a067','#deac76'];
@@ -648,7 +648,8 @@ let ac={};const every=(k,s,f)=>{ac[k]=(ac[k]||0)+1/60*(stepScale);if(ac[k]>=s){a
 function effects(dt,q){
   stepScale=dt*60;const on=!S.seg;
   if(on&&S.at==='tea')every('st',.32,()=>emit('steam',wp(props.cup,rnd(-.04,.04),.12,0),{size:.2,vy:.42,sway:.07,op:.55,dur:1.7,grow:1.4}));
-  if(view){stoveFlames.forEach((f,i)=>f.scale.y=.8+Math.sin(S.now*19+i*2.1)*.3);every('egg',.28,()=>emit('steam',V(3.46+rnd(-.1,.1),1.5,3.54+rnd(-.12,.12)),{size:.14,vy:.38,sway:.06,op:.45,dur:1.5,grow:1.3}))}
+  if(view){const hm=new Date().toTimeString().slice(0,5);if(hm!==clockShown){clockShown=hm;const q=deskClock.g;q.fillStyle='#0d1a20';q.fillRect(0,0,256,112);q.fillStyle='#6fe3d6';q.font='bold 76px Huninn,sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillText(hm,128,60);deskClock.needsUpdate=true}
+    deskDrone.position.y=1.52+Math.sin(S.now*2.2)*.045;deskDrone.rotation.y=Math.sin(S.now*.6)*.35;rgbGlow.forEach((m,i)=>m.color.setHSL(.315+.235*Math.sin(S.now*1.4+i*.42),.95,.56));stoveFlames.forEach((f,i)=>f.scale.y=.8+Math.sin(S.now*19+i*2.1)*.3);every('egg',.28,()=>emit('steam',V(3.46+rnd(-.1,.1),1.5,3.54+rnd(-.12,.12)),{size:.14,vy:.38,sway:.06,op:.45,dur:1.5,grow:1.3}))}
   if(!view)every('pot',.6,()=>emit('steam',V(.94,1.05,2.43),{size:.16,vy:.35,sway:.06,op:.4,dur:1.8,grow:1.5}));
   if(on&&S.at==='vinyl')every('nt',.42,()=>emit(pick(['n1','n2','n3']),V(-3.1+rnd(-.1,.2),1.95,-4.15),{size:rnd(.28,.4),vx:rnd(-.05,.12),vy:rnd(.6,.95),vz:rnd(0,.12),sway:.18,dur:2.9,rot:rnd(-.3,.3)}));
   if(on&&S.at==='sleep'&&S.now>S.stir)every('z',1.25,()=>{emit('zzz',wp(head,.15,.35,.5),{size:.26,vx:.24,vy:.5,vz:.1,sway:.1,dur:3,grow:.9});if(Math.random()<.6)sfx('snore')});
@@ -870,10 +871,41 @@ box(up,.34,5.3,.34,WALL,-5.16,2.65,-5.16,.02);
   box(d,.9,.05,.4,GRAPH,.2,DT+.025,-.36,.02);box(d,.16,.85,.08,GRAPH,.2,DT+.42,-.5,.02);
   box(d,4.5,2.6,.1,'#22303a',.2,3.3,-.45,.06);
   scrTx=tex(1024,576,drawScreen);const m=add(d,new T.PlaneGeometry(4.34,2.441),new T.MeshBasicMaterial({map:scrTx,toneMapped:false}),.2,3.3,-.396,false);m.receiveShadow=false;
-  const kb=group(d,.2,DT,.95);box(kb,1.12,.06,.4,'#2c3a44',0,.03,0,.02);for(let r=0;r<4;r++)for(let c=0;c<12;c++)box(kb,.07,.03,.065,r===0&&c===0?'#e8812f':'#eef4f5',-.475+c*.0864,.072,-.135+r*.09,.008);
-  box(d,.46,.012,.46,'#3d7f78',1.2,DT+.006,.96,.005);sph(d,.085,.05,.13,'#eef4f5',1.2,DT+.055,.96);box(d,.015,.012,.06,'#2c3a44',1.2,DT+.1,.9,.003);
-  mug(d,1.85,DT,.6,'#d9693b',-.6);
-  const gl=new T.PointLight('#cfe8ff',.7,4,1.6);gl.position.set(0,2.2,.7);d.add(gl);box(d,.5,.04,.7,'#eef4f5',-1.5,DT+.02,.75,.01);hit(d,4.7,4.4,2,0,2.3,.4,'desk')}
+  // 電競配備：RGB 機械鍵盤、電競滑鼠、掛在支架上的耳麥（燈色只走橘～青，不含紫）
+  const neon=()=>{const m=new T.MeshBasicMaterial({toneMapped:false});m.color.setHSL(.08+.47*(rgbGlow.length%10)/9,.95,.56);rgbGlow.push(m);return m};
+  box(d,2.78,.012,1.0,'#24313b',.23,DT+.006,.89,.005);box(d,2.7,.004,.012,neon(),.23,DT+.013,1.36,.002);
+  const kb=group(d,.2,DT+.012,.95);box(kb,1.46,.06,.52,'#1b242c',0,.03,0,.025);
+  for(let c=0;c<14;c++)box(kb,.1,.008,.46,neon(),-.65+c*.1,.063,-.005,.003);
+  box(kb,1.34,.022,.014,neon(),0,.034,.264,.005);
+  const KC='#3a4854',HI='#e8812f';
+  for(let r=0;r<4;r++)for(let c=0;c<14;c++){const hot=(r===0&&c===0)||(r===1&&c===2)||(r===2&&c>=1&&c<=3);box(kb,.074,.038,.066,hot?HI:KC,-.65+c*.1,.086,-.19+r*.09,.012)}
+  [[0,1],[1,1],[2,1],[9,1],[10,1]].forEach(([c])=>box(kb,.074,.038,.066,KC,-.65+c*.1,.086,.17,.012));
+  box(kb,.57,.038,.066,KC,-.1,.086,.17,.012);[11,12,13].forEach(c=>box(kb,.074,.038,.066,'#3d7f78',-.65+c*.1,.086,.17,.012));
+  const ms=group(d,1.28,DT+.012,.96);sph(ms,.095,.06,.15,'#27333d',0,.045,0);box(ms,.016,.012,.2,neon(),0,.108,0,.004);box(ms,.03,.03,.05,HI,0,.102,-.07,.01);
+  const hs=group(d,1.92,DT,.42);hs.rotation.y=.6;hs.scale.setScalar(1.12);const SH='#eef4f5';
+  cyl(hs,.2,.23,.04,'#27333d',0,.02,0);const ring=add(hs,new T.TorusGeometry(.17,.012,8,36),neon(),0,.043,0,false);ring.rotation.x=PI/2;
+  cyl(hs,.028,.028,.8,'#8d9aa3',0,.43,0);box(hs,.2,.04,.14,SH,0,.83,0,.015);
+  add(hs,new T.TorusGeometry(.29,.042,12,40,PI),M(SH),0,.6,0);add(hs,new T.TorusGeometry(.29,.02,8,24,PI*.5),M(HI),0,.643,0).rotation.z=PI*.25;
+  [-1,1].forEach(k=>{box(hs,.05,.12,.06,'#8d9aa3',k*.29,.56,0,.015);
+    const cup=cyl(hs,.16,.16,.11,SH,k*.29,.45,0);cup.rotation.z=PI/2;const pad=cyl(hs,.135,.135,.07,HI,k*.21,.45,0);pad.rotation.z=PI/2;
+    const led=add(hs,new T.TorusGeometry(.1,.016,8,30),neon(),k*.352,.45,0,false);led.rotation.y=PI/2;const cap=cyl(hs,.055,.055,.02,HI,k*.352,.45,0);cap.rotation.z=PI/2});
+  const boom=box(hs,.03,.03,.3,SH,.31,.36,.17,.012);boom.rotation.x=.45;sph(hs,.042,.042,.055,SH,.31,.29,.32);sph(hs,.018,.018,.018,neon(),.31,.29,.375);
+  { // 快捷鍵盤：3×4 彩色按鍵
+    const g=group(d,-.9,DT+.012,.78);g.rotation.y=.12;box(g,.44,.07,.36,'#1b242c',0,.035,0,.025);
+    ['#e8812f','#35c2c9','#5fd08a','#f2c14e','#35c2c9','#eef4f5','#e8812f','#5fd08a','#f2c14e','#5fd08a','#35c2c9','#e8812f'].forEach((c,i)=>box(g,.075,.025,.075,new T.MeshBasicMaterial({color:c,toneMapped:false}),-.147+(i%4)*.098,.078,-.098+Math.floor(i/4)*.098,.012))}
+  { // 手機立在無線充電盤上
+    const g=group(d,-1.55,DT,.85);g.rotation.y=.5;cyl(g,.19,.2,.035,'#eef4f5',0,.018,0);const r=add(g,new T.TorusGeometry(.15,.011,8,36),neon(),0,.038,0,false);r.rotation.x=PI/2;
+    const ph=group(g,0,.04,0);ph.rotation.x=-.28;box(ph,.27,.5,.035,'#1b242c',0,.25,0,.015);box(ph,.23,.44,.006,new T.MeshBasicMaterial({color:'#123a46',toneMapped:false}),0,.25,.02,.002);
+    [['#35c2c9',.14,.36],['#5fd08a',.17,.29],['#f2c14e',.1,.22]].forEach(([c,w,y])=>box(ph,w,.035,.004,new T.MeshBasicMaterial({color:c,toneMapped:false}),(w-.17)/2,y,.025,.002))}
+  { // 小型空拍機，飄在桌面上方
+    box(d,.3,.014,.3,'#27333d',-1.75,DT+.007,.05,.006);const g=group(d,-1.75,DT+.4,.05);deskDrone=g;sph(g,.12,.065,.12,'#eef4f5',0,0,0);sph(g,.04,.04,.04,'#27333d',.05,-.01,.1);
+    [-1,1].forEach(x=>[-1,1].forEach(z=>{const a=box(g,.26,.022,.03,'#27333d',x*.11,0,z*.11,.008);a.rotation.y=-x*z*PI/4;cyl(g,.025,.025,.05,'#e8812f',x*.2,.01,z*.2);
+      cyl(g,.11,.11,.006,new T.MeshBasicMaterial({color:'#bfe9ee',transparent:true,opacity:.45,depthWrite:false}),x*.2,.045,z*.2)}))}
+  { // 桌上時鐘：顯示現在時間
+    const g=group(d,-.68,DT,-.05);g.rotation.y=.12;box(g,.62,.3,.14,'#1b242c',0,.17,0,.04);box(g,.5,.025,.1,'#8d9aa3',0,.012,0,.008);
+    deskClock=tex(256,112,q=>{});add(g,new T.PlaneGeometry(.54,.236),new T.MeshBasicMaterial({map:deskClock,toneMapped:false}),0,.17,.072,false)}
+  mug(d,1.86,DT,1.12,'#d9693b',-.6);
+  const gl=new T.PointLight('#cfe8ff',.7,4,1.6);gl.position.set(0,2.2,.7);d.add(gl);hit(d,4.7,4.4,2,0,2.3,.4,'desk')}
 { // 電腦椅：高背、頭枕、扶手、五爪滾輪
   const c=group(up,1.9,0,-2.22),CH='#2f4a52',AC='#e8812f';
   cyl(c,.09,.11,.36,GRAPH,0,.34,0);for(let i=0;i<5;i++){const v=i/5*2*PI+.3,l=box(c,.62,.07,.1,GRAPH,Math.cos(v)*.31,.14,Math.sin(v)*.31,.03);l.rotation.y=-v;sph(c,.08,.08,.08,GRAPH,Math.cos(v)*.62,.08,Math.sin(v)*.62)}
