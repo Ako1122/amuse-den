@@ -52,7 +52,7 @@ button:focus-visible{outline:3px solid var(--fox);outline-offset:3px}
 .pop button:hover{background:color-mix(in srgb,var(--line) 45%,transparent)}
 .pop button[aria-pressed=true]{background:var(--fox);color:#2c160a}
 #dock{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:6px;padding:8px;background:var(--card);border-radius:28px;border:2px solid var(--line);transition:background .8s,border-color .8s}
-#dock button{position:relative;width:88px;height:70px;border-radius:21px;display:grid;place-content:center;justify-items:center;gap:5px;font-size:15px;transition:background .2s,color .2s}
+#dock button{position:relative;width:80px;height:70px;border-radius:21px;display:grid;place-content:center;justify-items:center;gap:5px;font-size:15px;transition:background .2s,color .2s}
 #dock button:hover{background:color-mix(in srgb,var(--line) 45%,transparent)}
 #dock button:active svg{transform:translateY(2px)}
 /* 被選取的按鈕會長出狐狸耳朵 */
@@ -72,15 +72,21 @@ button:focus-visible{outline:3px solid var(--fox);outline-offset:3px}
 #hint{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(18px,env(safe-area-inset-bottom)) + 106px);font-size:14px;color:var(--soft);white-space:nowrap;pointer-events:none;transition:opacity .5s}
 #hint.gone{opacity:0}
 #fallback{position:fixed;inset:0;display:grid;place-content:center;padding:32px;text-align:center;font-size:18px}#fallback[hidden]{display:none}
+#bFloor{position:fixed;right:max(14px,env(safe-area-inset-right));top:104px;height:40px;padding:0 16px;border-radius:20px;font-size:14px;background:color-mix(in srgb,var(--card) 92%,transparent);border:2px solid var(--line);z-index:1}
 @media(max-width:900px){
  #top{left:0;right:0;top:max(12px,env(safe-area-inset-top));text-align:center}h1{font-size:22px}.ttl{justify-content:center;gap:8px}#bWx{height:30px;font-size:13px;padding:0 10px 0 7px}#status{font-size:14px;margin-top:2px}
  #quiz{left:50%;top:auto;transform:translateX(-50%);width:min(360px,calc(100vw - 20px));bottom:calc(max(18px,env(safe-area-inset-bottom)) + 92px)}#quiz:not([hidden])~#hint{opacity:0}
+ #quiz:not([hidden]){display:grid;grid-template-columns:auto 1fr auto;column-gap:10px;row-gap:6px;align-items:center;padding:8px}.qtop,.qrow{display:contents}
+ #qHead{grid-area:1/1;padding-left:6px}#qCover{grid-area:1/1;width:44px;height:44px;border-radius:8px}.qrow>div{grid-area:1/2;min-width:0;min-height:44px;display:flex;flex-direction:column;justify-content:center}#qClose{grid-area:1/3;width:44px;height:44px}
+ #qAsk{font-size:16px;line-height:1.25}#qMsg{margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#quiz.done #qHead{display:none}#quiz.done .qrow>div{padding-left:4px}
+ #qOpts,#qNext{grid-column:1/-1}#qOpts:empty{display:none}#qOpts button{min-height:44px;padding:5px 8px}#qNext{margin:0;padding:0 12px;min-height:44px}
+ #quiz.done #qOpts button:not(.ok):not(.no){display:none}#quiz.done #qOpts .ok:first-child:last-child,#quiz.win #qOpts .ok{grid-column:1/-1}
  #song{left:50%;top:auto;transform:translateX(-50%);width:min(340px,calc(100vw - 24px));bottom:calc(max(18px,env(safe-area-inset-bottom)) + 92px)}#song:not([hidden])~#hint{opacity:0}
  #tools{left:50%;right:auto;transform:translateX(-50%);top:calc(max(12px,env(safe-area-inset-top)) + 56px)}#tools{width:min(460px,calc(100vw - 12px))}#tools button{flex:1;width:auto;min-width:0;font-size:12px;white-space:nowrap;padding-inline:0}
  #play,#themes,#weather{max-height:calc(100dvh - 250px)}
  .pop,#weather{right:auto;left:50%;transform:translateX(-50%);top:calc(max(12px,env(safe-area-inset-top)) + 130px)}
 }
-@media(max-width:600px){#dock{left:10px;right:10px;transform:none;gap:2px;padding:6px;border-radius:24px}#dock button{flex:1;width:auto;min-width:0;height:62px;font-size:13px;border-radius:18px}#dock button::before,#dock button::after{width:20px;height:22px;top:-13px;clip-path:path("M1 22 C1 11 4 2 7 1 C11 0 18 11 20 22 Z")}#dock button::before{left:5px}#dock button::after{right:5px}#hint{bottom:calc(max(18px,env(safe-area-inset-bottom)) + 84px)}}
+@media(max-width:600px){#dock{left:10px;right:10px;transform:none;gap:2px;padding:6px;border-radius:24px}#dock button{flex:1;width:auto;min-width:0;height:62px;font-size:12px;white-space:nowrap;border-radius:18px}#dock button::before,#dock button::after{width:20px;height:22px;top:-13px;clip-path:path("M1 22 C1 11 4 2 7 1 C11 0 18 11 20 22 Z")}#dock button::before{left:5px}#dock button::after{right:5px}#hint{bottom:calc(max(18px,env(safe-area-inset-bottom)) + 84px)}}
 @media(max-height:480px) and (min-width:601px){#top{left:20px;right:auto;text-align:left}#tools{left:auto;right:16px;transform:none;top:8px}#dock button{height:50px;font-size:13px}#tools{width:auto}#tools button{width:54px;flex:none}#hint{display:none}#quiz{left:16px;top:62px;bottom:auto;transform:none;width:300px;max-height:calc(100dvh - 70px);overflow:auto}#play,#themes{max-height:calc(100dvh - 90px)}#song{left:16px;top:70px;bottom:auto;transform:none;width:230px}#sCover{width:64px;height:64px}.pop,#weather{left:auto;right:16px;transform:none;top:80px}#weather{max-height:calc(100dvh - 90px)}}
 @media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important}}
 </style>
@@ -110,6 +116,7 @@ button:focus-visible{outline:3px solid var(--fox);outline-offset:3px}
 <p class="sec">送 Muse 小禮物</p><div class="chips" id="gifts"><button data-g="cookie">餅乾</button><button data-g="flower">花束</button><button data-g="record">唱片</button><button data-g="fish">小魚乾</button><button data-g="tea">茶葉</button><button data-g="scarf">圍巾</button></div><p id="giftNote">讀取禮物架中</p>
 <p class="sec" id="eggHead"></p><ul id="eggs"></ul><button id="eggHat" hidden></button></div>
 <section id="quiz" aria-label="猜歌挑戰" hidden><div class="qtop"><span id="qHead"></span><button id="qClose" aria-label="結束猜歌"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="qrow"><img id="qCover" alt="專輯封面" hidden><div><p id="qAsk" role="status"></p><p id="qMsg"></p></div></div><div id="qOpts"></div><button id="qNext" hidden></button></section>
+<button id="bFloor" type="button">上閣樓</button>
 <div id="flash"></div><dialog id="shot" aria-label="拍立得"><img id="shotImg" alt="aMUSE Den 的拍立得照片"><div id="soc" role="group" aria-label="分享照片到"><button data-s="fb">Facebook</button><button data-s="ig">Instagram</button><button data-s="th">Threads</button><button data-s="x">X</button></div><p id="shotMsg" role="status"></p><div class="srow"><a id="shotGo" target="_blank" rel="noopener" hidden></a><a id="shotSave">存下來</a><button id="shotClose">關閉</button></div></dialog>
 <div id="weather" class="pop" role="group" aria-label="窗外天氣" hidden><p>窗外跟著哪個城市</p><div class="chips" id="cities"></div><p id="wNote">讀取天氣中</p>
 <p>預覽天氣</p><div class="chips"><button data-w="clear">晴朗</button><button data-w="cloud">多雲</button><button data-w="gray">陰天</button><button data-w="rain">下雨</button><button data-w="storm">雷雨</button><button data-w="snow">下雪</button><button data-w="fog">起霧</button></div>
@@ -123,6 +130,8 @@ button:focus-visible{outline:3px solid var(--fox);outline-offset:3px}
 <button data-a="tea"><svg viewBox="0 0 24 24"><path d="M4 10h13v4a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6zM17 11h1.500a2.500 2.500 0 0 1 0 5H16.500M8 7c-1-1.500 1-2.500 0-4M12.500 7c-1-1.500 1-2.500 0-4"/></svg>喝茶</button>
 <button data-a="vinyl"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 12h.01M6.500 12A5.500 5.500 0 0 1 12 6.500M17.500 12a5.500 5.500 0 0 1-5.500 5.500"/></svg>聽黑膠</button>
 <button data-a="fish"><svg viewBox="0 0 24 24"><path d="M3 12c3-5 9-7 14-1.500L21.500 7v10L17 13.500C12 19 6 17 3 12zM7.500 11h.01M11 8.500c1.500 2 1.500 5 0 7"/></svg>餵魚</button>
+<button data-a="feedcat"><svg viewBox="0 0 24 24"><path d="M3 14h18l-2 6H5zM8 10.500h.01M12 8.500h.01M16 10.500h.01M6 14c1-3 11-3 12 0"/></svg>餵貓</button>
+<button data-a="playcat"><svg viewBox="0 0 24 24"><path d="M4 21 15 6M15 6c2 0 4 2 4 6M19 12c-3 1-3 5 0 7 3-2 3-6 0-7z"/></svg>逗貓</button>
 <button data-a="window"><svg viewBox="0 0 24 24"><path d="M5 3h14v16H5zM12 3v16M5 11h14M3 21h18"/></svg>看窗外</button>
 <button data-a="sleep"><svg viewBox="0 0 24 24"><path d="M3 6v14M3 17h18M21 20v-5a3 3 0 0 0-3-3H3M7 12V9.500h5V12M15 3h4l-4 5h4"/></svg>睡覺</button>
 </nav>
