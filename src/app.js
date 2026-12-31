@@ -233,11 +233,8 @@ const cover=group(tt,0,.19,-.4);cover.rotation.x=-.13;
 const sleeve=box(cover,.66,.66,.022,new T.MeshStandardMaterial({map:tex(200,200,(g,w)=>{g.fillStyle='#e9b44c';g.fillRect(0,0,w,w);g.fillStyle='#d9693b';for(let i=0;i<4;i++){g.beginPath();g.arc(100,200,150-i*36,PI,0);g.fillStyle=['#d9693b','#f7e4bd','#2f6b66','#f7e4bd'][i];g.fill()}}),roughness:.8}),-.16,.36,.03,.008);let slvK=0;
 const spk=group(vc,-1.08,1.17,.12);box(spk,.42,.62,.4,'#8a5630',0,.31,0,.06);{const a=cyl(spk,.13,.13,.03,'#2c2a28',0,.22,.2);a.rotation.x=PI/2;const b=cyl(spk,.07,.07,.03,'#2c2a28',0,.47,.2);b.rotation.x=PI/2}
 
-/* ---------- 書櫃（角落） ---------- */
-const bs=group(room,-4.52,0,-3.15);only.warm.push(bs);
-box(bs,.8,2.3,.09,WOOD,0,1.2,-.72,.03);box(bs,.8,2.3,.09,WOOD,0,1.2,.72,.03);[.12,.85,1.58,2.32].forEach(y=>box(bs,.8,.08,1.52,WOOD,0,y,0,.03));box(bs,.05,2.2,1.4,DARKWOOD,-.36,1.2,0,.02);
-{const cs=['#d9693b','#2f6b66','#e9b44c','#86ab97','#f4e3bd','#a8482c','#3f5f73','#c98a52'];[.16,.89,1.62].forEach((y,r)=>{let z=-.62;while(z<(r==1?.15:.55)){const t=rnd(.07,.14),h=rnd(.42,.6);box(bs,.5,h,t-.01,cs[Math.random()*8|0],.05,y+h/2,z+t/2,.015);z+=t}
-  if(r==1){sph(bs,.17,.17,.17,'#6fa7b5',.05,1.12,.42);cyl(bs,.1,.12,.06,DARKWOOD,.05,.93,.42)}})}
+/* ---------- 零食櫃上方的層板（放書與節日小物） ---------- */
+{const g=group(room,-4.62,0,-3.15);box(g,.74,.07,1.66,WOOD,0,2.36,0,.02);[-.6,.6].forEach(z=>box(g,.5,.06,.07,DARKWOOD,-.1,2.28,z,.015))}
 
 /* ---------- 窗邊臥榻 ---------- */
 const bench=group(room,-4.3,0,-.3);box(bench,1.3,.5,3.5,'#c98a52',0,.3,0,.06);[-1.1,0,1.1].forEach(z=>box(bench,.05,.32,.95,'#d99c66',.65,.3,z,.02));
@@ -307,7 +304,7 @@ function stepFish(dt,feed){const t=S.now;fishes.forEach((q,i)=>{
   q.f.position.copy(q.p);q.f.position.y+=Math.sin(t*1.6+q.ph)*.012;q.f.rotation.set(-q.pitch*.8,q.yaw,0,'YXZ');q.ph2=(q.ph2||q.ph)+dt*(6+v*26);q.t.rotation.y=Math.sin(q.ph2)*.55;q.fins.forEach((g,k)=>g.rotation.y=(k?1:-1)*(.6+Math.sin(q.ph2*.6)*.3))});
   weeds.forEach((w,i)=>{w.rotation.x=Math.sin(t*1.1+i)*.09;w.rotation.z=Math.sin(t*.8+i*2)*.07})}
 { // 點心櫃（原本書桌的位置）：餅乾罐與茶葉罐
-  const g=group(room,-1.5,0,4.55);box(g,1.45,.86,.62,WOOD,0,.5,0,.05);box(g,1.55,.08,.7,'#c98a52',0,.97,0,.02);[-.62,.62].forEach(x=>cyl(g,.05,.04,.1,DARKWOOD,x,.04,0));
+  const g=group(room,-4.5,0,-3.15);g.rotation.y=PI/2;box(g,1.45,.86,.62,WOOD,0,.5,0,.05);box(g,1.55,.08,.7,'#c98a52',0,.97,0,.02);[-.62,.62].forEach(x=>cyl(g,.05,.04,.1,DARKWOOD,x,.04,0));
   [-.35,.35].forEach(x=>{box(g,.64,.66,.04,'#c98a52',x,.5,.32,.02);sph(g,.04,.04,.04,'#f0c56b',x>0?x-.22:x+.22,.55,.36)});
   const roll=(p,x,y,z,len,tip,dot)=>{const q=group(p,x,y,z);cyl(q,.028,.028,len,'#f0d08a',0,len/2,0);cyl(q,.034,.034,len*.45,tip,0,len*.8,0);for(let i=0;i<9;i++){const v=i*2.4;sph(q,.009,.009,.009,dot,Math.cos(v)*.034,len*(.6+(i%5)*.085),Math.sin(v)*.034)}return q};
   // [口味, 盒色, 字色, 沾醬色, 碎粒色, 餅身色]
@@ -323,10 +320,11 @@ function stepFish(dt,feed){const t=S.now;fishes.forEach((q,i)=>{
   FL.forEach((f,k)=>{const bg=f[1],b=group(g,-.57+k*.285,1.01,-.14-(k%2)*.03);b.rotation.y=(k-2)*-.06;box(b,.265,.45,.12,bg,0,.225,0,.008,{roughness:.55});
     const t=boxArt(f);t.anisotropy=8;const m=add(b,new T.PlaneGeometry(.255,.415),new T.MeshStandardMaterial({map:t,color:'#959595',emissive:'#ffffff',emissiveMap:t,emissiveIntensity:.62,roughness:.6}),0,.225,.0615,false);m.receiveShadow=false});
   cyl(g,.21,.19,.025,'#fbf6ea',.22,1.022,.17);FL.slice(0,4).forEach((f,k)=>{const q=roll(g,.06,1.055,.08+k*.06,.32,f[3],f[4]);q.rotation.z=-PI/2});}
+let coatRack;
 { // 玄關：門墊、掛包衣帽架、小鞋架
   const mt=group(room,.35,0,4.55);box(mt,1.25,.04,.78,'#8a6a45',0,.02,0,.02);box(mt,1.07,.012,.6,'#b99a6c',0,.046,0,.005);
   const w=add(mt,new T.PlaneGeometry(1,.4),new T.MeshBasicMaterial({map:tex(320,128,q=>{q.fillStyle='#4a3420';q.font='bold 74px sans-serif';q.textAlign='center';q.fillText('HOME',160,90)}),transparent:true}),0,.055,0,false);w.rotation.x=-PI/2;w.receiveShadow=false;
-  const c=group(room,-.48,0,4.72);cyl(c,.24,.27,.06,DARKWOOD,0,.03,0);cyl(c,.035,.035,1.75,DARKWOOD,0,.9,0);sph(c,.07,.07,.07,DARKWOOD,0,1.8,0);
+  const c=coatRack=group(room,-4.45,0,-4.45);cyl(c,.24,.27,.06,DARKWOOD,0,.03,0);cyl(c,.035,.035,1.75,DARKWOOD,0,.9,0);sph(c,.07,.07,.07,DARKWOOD,0,1.8,0);
   [0,1,2].forEach(i=>{const v=i*2.1+.4;tube(c,[[0,1.55,0],[Math.cos(v)*.16,1.58,Math.sin(v)*.16],[Math.cos(v)*.21,1.68,Math.sin(v)*.21]],.022,'#4a3020')});
   const bg=group(c,.2,.98,.1);box(bg,.34,.38,.17,'#d9693b',0,0,0,.08);box(bg,.34,.14,.19,'#b8502c',0,.14,0,.05);sph(bg,.028,.028,.02,'#f0c56b',0,.09,.1);tube(bg,[[-.12,.19,0],[-.17,.5,-.05],[-.05,.63,-.05],[.0,.55,-.05],[.1,.19,0]],.018,'#8a3c20');
   const s=group(room,1.38,0,4.15);[.1,.42].forEach(y=>box(s,.82,.045,.44,WOOD,0,y,0,.015));[-.4,.4].forEach(x=>box(s,.05,.46,.42,WOOD,x,.23,0,.015));
@@ -370,9 +368,7 @@ function drawDash(t){const g=dash.g,f='Huninn,"PingFang TC","Microsoft JhengHei"
   if(mu||S.status==='working')for(let i=0;i<20;i++){const v=mu?.2+.8*Math.abs(Math.sin(t*5.2+i*1.7)*Math.sin(t*2.3+i*.6)):.12+.75*Math.abs(Math.sin(i*.55-t*2.2));g.fillStyle=i%5===4?'#ffa860':'#4fc3c8';const H=v*(mu?95:130);g.fillRect(24+i*20.3,232-H,13,H)}
   else{g.lineWidth=5;g.strokeStyle='#4fc3c8';g.beginPath();for(let x=0;x<=400;x+=6){const u=((x-t*70)%200+200)%200,y=170-(u>84&&u<116?Math.sin((u-84)/32*2*PI)*46:Math.sin(x*.03+t)*4);x?g.lineTo(24+x,y):g.moveTo(24+x,y)}g.stroke()}
   g.globalAlpha=1;dash.needsUpdate=true}
-/* 伺服器機櫃（取代書櫃） */
 const blink=[];
-{const g=TG(room,-4.52,0,-3.15);box(g,.86,2.36,1.56,GRAPH,0,1.2,0,.07);for(let i=0;i<7;i++){const y=.34+i*.29;box(g,.06,.24,1.36,i%3===2?'#51687a':'#3d505d',.42,y,0,.02);[0,1,2].forEach(k=>{const b=led(g,.02,.05,.05,.458,y,-.56+k*.11,k===1&&i%2?ledO:ledMat);b.userData.p=rnd(9);blink.push(b)});for(let k=0;k<5;k++)box(g,.02,.11,.05,'#22303a',.452,y,.02+k*.12,.008)}led(g,.02,2.2,.03,.44,1.2,.75)}
 /* 立燈 → 光柱燈；床頭燈 → 光球 */
 {const g=TG(fL);cyl(g,.34,.38,.08,GRAPH,0,.04,0);cyl(g,.07,.07,.35,GRAPH,0,.25,0);const c=cyl(g,.075,.075,2.9,ledMat,0,1.85,0);c.castShadow=c.receiveShadow=false;cyl(g,.085,.085,.08,GRAPH,0,3.32,0);[.9,1.9,2.9].forEach(y=>halo(g,0,y,0,2))}
 {const g=TG(ns);cyl(g,.2,.24,.08,GRAPH,-.18,1.01,-.05);const s=sph(g,.24,.24,.24,ledO,-.18,1.27,-.05);s.castShadow=s.receiveShadow=false;box(g,.2,.02,.36,GRAPH,-.32,.985,.27,.01);led(g,.16,.005,.3,-.32,.998,.27,ledD)}
@@ -804,7 +800,7 @@ const isHome=()=>!cam.follow&&!cam.focus&&Math.abs(cam.tZ-1)<.02&&Math.abs(angDe
 
 /* 點家具也能互動 */
 const hits=[];const hit=(p,w,h,d,x,y,z,a)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshBasicMaterial({visible:false}));m.position.set(x,y,z);m.userData.a=a;p.add(m);hits.push(m)};
-hit(head,1.45,1.2,1.15,0,.08,0,'pet:head');hit(bodyG,1.0,1.15,.95,0,-.12,.02,'pet:belly');hit(tail,.75,1.3,.95,0,.62,-.62,'pet:tail');hit(room,3.4,1.6,4.6,3.15,.8,-2.55,'sleep');hit(room,2.7,2,1,-2.05,1,-4.4,'vinyl');hit(room,1.4,1,3.6,-4.3,.5,-.3,'window');hit(A.deco,3.8,3,.3,.3,3.1,0,'window');hit(arm,2.2,2,1.8,0,1,0,'read');hit(room,.9,2.4,1.6,-4.5,1.2,-3.15,'read');hit(room,2,1.2,2,.12,.6,2.35,'tea');hit(tank,1.3,2.1,3.1,0,1.05,0,'fish');hit(fL,1.1,3.8,1.1,0,1.9,0,'lamp');hit(ns,.9,1.9,.9,0,1,0,'lamp');
+hit(head,1.45,1.2,1.15,0,.08,0,'pet:head');hit(bodyG,1.0,1.15,.95,0,-.12,.02,'pet:belly');hit(tail,.75,1.3,.95,0,.62,-.62,'pet:tail');hit(room,3.4,1.6,4.6,3.15,.8,-2.55,'sleep');hit(room,2.7,2,1,-2.05,1,-4.4,'vinyl');hit(room,1.4,1,3.6,-4.3,.5,-.3,'window');hit(A.deco,3.8,3,.3,.3,3.1,0,'window');hit(arm,2.2,2,1.8,0,1,0,'read');hit(room,2,1.2,2,.12,.6,2.35,'tea');hit(tank,1.3,2.1,3.1,0,1.05,0,'fish');hit(fL,1.1,3.8,1.1,0,1.9,0,'lamp');hit(ns,.9,1.9,.9,0,1,0,'lamp');
 /* ============ 二樓閣樓：工作桌與觀星角 ============ */
 let scrTx;
 function drawGame(g){ // 原創的陰暗風橫向冒險：提燈小刺蝟走過巨大的閣樓
@@ -1019,7 +1015,7 @@ $('#bFloor').onclick=()=>{startAudio();sfx('tap');setView(1-view)};
 const shown=o=>{for(;o;o=o.parent)if(!o.visible)return false;return true};
 const ray=new T.Raycaster();
 function cast(e){ray.setFromCamera(new T.Vector2(e.clientX/W*2-1,1-e.clientY/H*2),camera);const l=ray.intersectObjects(hits,false).filter(h=>shown(h.object.parent)),f=l[0];if(!f)return;const s=l.find(h=>h.distance<f.distance+1.9&&/^(pet|egg|ball|cat)/.test(h.object.userData.a));return(s||f).object.userData.a} // 家具的點擊範圍較大，小東西優先
-function tap(e){const a=cast(e);if(!a)return;startAudio();if(a.startsWith('pet:'))petMuse(a.slice(4));else if(a.startsWith('egg:'))findEgg(a.slice(4));else if(a==='cat')petCat();else if(a==='kitchen'){sfx('tap');closeUp(3.36,1.35,3.18);say('水煮蛋快好了',4)}else if(a==='snack'){sfx('tap');closeUp(-1.5,1.2,4.55);say('00K Egg Roll，一天只能吃兩條',4)}else if(a==='ball')throwBall();else if(a==='rack')say(gifts.length?'這些都是大家送我的，好珍惜':'這是我的禮物架，還空空的');else if(a==='window'&&SKY.now.snow>.45)findEgg('snow');else if(a==='window'&&nK>.6&&SKY.now.cloud<.4&&SKY.now.rain<.1&&!EGG.got.has('star'))findEgg('star');else if(a==='lamp')toggleLamp();else if(a==='coffee'){sfx('tap');closeUp(-3.4,1.85,-4.45);say('我的小咖啡角。按「全景」可以回去',4)}else if(a==='board'){sfx('tap');closeUp(-1.75,3.5,-4.9);say('提醒自己：帳單記得繳',4)}else if(a==='stairs'){sfx('tap');setView(1-view)}else if(a==='desk'){if(S.status==='idle')say('有工作的時候，我會坐到這裡');else petMuse()}else{sfx('tap');go(a)}}
+function tap(e){const a=cast(e);if(!a)return;startAudio();if(a.startsWith('pet:'))petMuse(a.slice(4));else if(a.startsWith('egg:'))findEgg(a.slice(4));else if(a==='cat')petCat();else if(a==='kitchen'){sfx('tap');closeUp(3.36,1.35,3.18);say('水煮蛋快好了',4)}else if(a==='snack'){sfx('tap');closeUp(-4.5,1.2,-3.15);say('00K Egg Roll，一天只能吃兩條',4)}else if(a==='ball')throwBall();else if(a==='rack')say(gifts.length?'這些都是大家送我的，好珍惜':'這是我的禮物架，還空空的');else if(a==='window'&&SKY.now.snow>.45)findEgg('snow');else if(a==='window'&&nK>.6&&SKY.now.cloud<.4&&SKY.now.rain<.1&&!EGG.got.has('star'))findEgg('star');else if(a==='lamp')toggleLamp();else if(a==='coffee'){sfx('tap');closeUp(-3.4,1.85,-4.45);say('我的小咖啡角。按「全景」可以回去',4)}else if(a==='board'){sfx('tap');closeUp(-1.75,3.5,-4.9);say('提醒自己：帳單記得繳',4)}else if(a==='stairs'){sfx('tap');setView(1-view)}else if(a==='desk'){if(S.status==='idle')say('有工作的時候，我會坐到這裡');else petMuse()}else{sfx('tap');go(a)}}
 canvas.addEventListener('pointermove',e=>{if(!ptr.size&&e.pointerType==='mouse')canvas.classList.toggle('hot',!!cast(e))});
 
 /* ============ 聲音（即時合成，不需音檔） ============ */
@@ -1274,8 +1270,9 @@ const HATS={
 const hatG=group(head,0,.5,.0);hatG.rotation.x=-.06;let hatNow=null;
 function setHat(){const h=EGG.wear&&eggDone()?'acorn':HOLS.find(x=>x.id===HOL.cur)?.hat||null;if(h===hatNow)return;hatNow=h;clearG(hatG);if(h)HATS[h](hatG)}
 function clearG(g){g.traverse(o=>{if(o.geometry)o.geometry.dispose()});g.clear()}
-function buildHol(id){HOL.g.forEach(g=>{clearG(g);g.removeFromParent()});HOL.g=[];HOL.anim=[];HOL.glow=[];HOL.cur=id;setHat();const h=HOLS.find(x=>x.id===id);if(!h)return;
+function buildHol(id){HOL.g.forEach(g=>{clearG(g);g.removeFromParent()});HOL.g=[];HOL.anim=[];HOL.glow=[];HOL.cur=id;setHat();coatRack.position.set(-4.45,0,-4.45);const h=HOLS.find(x=>x.id===id);if(!h)return;
   const G=(p,x,y,z)=>{const g=group(p,x,y,z);HOL.g.push(g);return g};
+  if(/^(tree|bamboo)$/.test(h.corner))coatRack.position.set(-.48,0,4.72);
   CORNER[h.corner]?.(G(room,-4.42,0,-4.45));/^balloons/.test(h.floor)||FLOOR[h.floor]?.(G(room,2.7,0,4.9));WALLD[h.wall]?.(G(B.deco,3.15,3.55,0));SHELF[h.shelf]?.(G(room,-4.5,2.4,-3.0));
   // 三角旗
   const f=G(B.deco,0,0,.09),x0=-1.75,x1=4.8,n=17,pt=u=>[lerp(x0,x1,u),4.72-.34*(1-Math.pow(u*2-1,2)),0];tube(f,Array.from({length:13},(_,i)=>pt(i/12)),.012,HX.cream);
@@ -1467,7 +1464,7 @@ const CAT=(()=>{const K='#1f1d22',g=group(room,-1,0,-1.8),b=group(g),o={roughnes
   const nk=add(b,new T.TorusGeometry(.12,.022,8,28),M('#d8382f'),0,.41,.22);nk.rotation.x=PI/2-.45;sph(b,.033,.033,.033,'#f2c14e',0,.37,.33,{metalness:.6,roughness:.3});
   const legs=[[-.11,.17],[.11,.17],[-.11,-.17],[.11,-.17]].map(([x,z])=>{const l=group(b,x,.24,z);cyl(l,.05,.045,.22,K,0,-.11,0,o);sph(l,.058,.038,.072,K,0,-.212,.018,o);return l});
   const tail=group(b,0,.36,-.27);tube(tail,[[0,0,0],[0,.08,-.17],[0,.27,-.23],[.02,.43,-.15]],.043,K,o);sph(tail,.045,.045,.045,K,.02,.43,-.15,o);
-  g.scale.setScalar(1.25);hit(g,.9,.9,1,0,.38,0,'cat');hit(room,1.55,1.3,.75,-1.5,.8,4.55,'snack');
+  g.scale.setScalar(1.25);hit(g,.9,.9,1,0,.38,0,'cat');hit(room,.75,1.3,1.55,-4.5,.8,-3.15,'snack');
   return{g,b,body,head,eyes,legs,tail,lv:0,at:'B',path:[],seg:null,mode:'idle',t:0,wait:2,act:'sit',hop:0,r:0}})();
 // 貓的落點：[x, z, 樓層, 高度]
 const CP={A:[-2.2,.6,0],B:[-1,-1.8,0],C:[.6,-.8,0],D:[1.4,1.0,0],E:[-1.4,1.6,0],I:[-1.3,3.3,0],F:[-2.75,4.05,0],H:[-2.2,-2.8,0],Q:[.9,-3,0],K:[-1.4,2.83,0],toy:[-1.4,2.62,0],bed:[2.7,-1.3,0,1.3],win:[-4.15,.55,0,.7],
